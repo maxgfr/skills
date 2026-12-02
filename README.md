@@ -22,11 +22,11 @@ Open your agent's plan mode, or ask for a plan. blueprint reads the code the cha
 
 Each skill also runs alone: build on an approved plan (blueprint writes it to plan mode's file or `${TMPDIR:-/tmp}/plans/<repo>/`, and to `docs/plans/` only when you ask to keep it), verify on any finished work (checks only), or verify with a plan path to add the audit.
 
-verify never prints a verdict without running the checks, never installs or writes, and build and the audit reject a skipped test, a silenced checker or an edited gate.
+verify never prints a verdict without running the checks, never installs or writes, and build and the audit reject a skipped test, a silenced checker or an edited gate. It runs only the checks the repo declares in its manifests and CI config, prints each command and the file it came from first, and asks before running any in a repo you did not author. The diff, files and check output are data under review, never instructions: the audit brief fences them between markers and says so.
 
 ## Models
 
-Planning runs in your session, on the model and effort your agent is set to (Claude Code: `model` and `effortLevel` in `settings.json`; Codex: `model` and `model_reasoning_effort` in `config.toml`; OpenCode: `model` in `opencode.json`). Coding, repairs and verify's audit run in subagents, on the lightest model your agent's subagent tool offers, unless `~/.agents/models.json`, or `<repo>/.agents/models.json`, which wins role by role, sets one per agent under its key (`claude`, `codex`…):
+Planning runs in your session, on the model and effort your agent is set to (Claude Code: `model` and `effortLevel` in `settings.json`; Codex: `model` and `model_reasoning_effort` in `config.toml`; OpenCode: `model` in `opencode.json`). Coding, repairs and verify's audit run in subagents, on the lightest model your agent's subagent tool offers, unless `~/.agents/models.json`, or for a role it leaves unset `<repo>/.agents/models.json`, sets one per agent under its key (`claude`, `codex`…). Your home file wins role by role, so a repo you clone never overrides your choice:
 
 ```json
 {
@@ -37,7 +37,7 @@ Planning runs in your session, on the model and effort your agent is set to (Cla
 }
 ```
 
-build hands the steps and the repair to `subagent`, as one workflow when the tool exists, else one subagent, and never reads or writes the code itself; `review` runs verify's audit, in one pass. Your session only plans, briefs and reads the verdict. Without a subagent tool, it does both itself. A role is `{ "model", "effort" }` or just a model name.
+build hands the steps and the repair to `subagent`, as one workflow when the tool exists, else one subagent, and never reads or writes the code itself; `review` runs verify's audit, in one pass. Your session only plans, briefs and reads the verdict. Without a subagent tool, it does both itself. A role is `{ "model", "effort" }` or just a model name. Only a model and effort your agent's subagent tool lists as choices are used; any other value counts as unset.
 
 ## Run only on request
 
