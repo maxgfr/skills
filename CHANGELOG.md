@@ -1,3 +1,10 @@
+## [7.6.1](https://github.com/maxgfr/skills/compare/v7.6.0...v7.6.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* verify runs only declared checks, fences the audited data, and ignores a foreign repo's models.json ([#18](https://github.com/maxgfr/skills/issues/18)) ([edf6904](https://github.com/maxgfr/skills/commit/edf690462eeff7c3718cf2929ff5a6867e3fa1df))
+
 # [7.6.0](https://github.com/maxgfr/skills/compare/v7.5.1...v7.6.0) (2026-10-20)
 
 
