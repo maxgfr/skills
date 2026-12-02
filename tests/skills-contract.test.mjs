@@ -38,8 +38,8 @@ test('build names every plan field the blueprint skeleton defines', () => {
 })
 
 // Each skill stands alone, so build and verify state the same lookup.
-// Home first: a cloned repo's file only fills roles the user left unset.
-const ROLE_LOOKUP = "A role comes from `~/.agents/models.json`, else `.agents/models.json` in the repo (home wins role by role)"
+// The repo wins, except in a repo the user did not author, where its file is ignored.
+const ROLE_LOOKUP = "A role comes from `.agents/models.json` in the repo, else `~/.agents/models.json` (the repo wins role by role, except in a repo the user did not author, with no commit by `git config user.email`, where only the home file counts)"
 // A value is used only when the subagent tool offers it; anything else falls back to the default.
 const ROLE_ALLOWLIST = "only a model and effort that tool lists as choices: any other value counts as unset."
 // The session plans; subagents do the rest, on the lightest model unless a role says otherwise.
