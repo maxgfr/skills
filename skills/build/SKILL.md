@@ -6,7 +6,7 @@ license: MIT
 
 # build
 
-Implement an approved plan, never committing. Argument: a plan `<path>`, or none: the plan approved in this conversation, else the newest in `${TMPDIR:-/tmp}/plans/<repo>/`, then in `docs/plans/`. A step without Verify uses the repo's test command.
+Implement an approved plan, never committing. Argument: a plan `<path>`, or none: the plan approved in this conversation. Look for its file in `${TMPDIR:-/tmp}/plans/<repo>/`, then in `docs/plans/`. Match it to the approved scope and checkout. Recency alone never establishes approval. Resolve the plan path before switching trees. A step without Verify uses the repo's test command.
 
 1. Work where the session is. Only if `git status` shows changes other than the plan file, work in a worktree from HEAD named `build/<slug>`, `<slug>` being the plan's file name without its date, with the dependencies installed.
 2. Each step is its Change, within its Files, then its Verify; on failure, fix and rerun. After two failed runs the step is `blocked`, and every step that needs it `skipped`.
@@ -26,4 +26,4 @@ S-004 skipped - needs S-003
 
 The columns are the step, its status, Verify's exit code and a note. Then `worktree <path> <branch>`, only if you created one. Not all `done`: stop there.
 
-All `done`: invoke the verify skill with the plan's absolute path, in the tree you built in. On `FAIL`, repair once what its `gate` and `finding` lines name, the same way as the steps, each finding with a test that shows it, then rerun the failing `gate` commands, or every gate if none failed: one repair round, never a second audit. End by printing the last verdict in verify's format: `PASS` once every rerun exits 0, else `FAIL` with what still fails.
+All `done`: invoke the verify skill with the plan's absolute path, in the tree you built in. On `FAIL`, repair once what its `gate` and `finding` lines name, the same way as the steps, each finding with a test that shows it, then rerun the failed gates, the regression tests for each finding and any checks affected by the repair. One repair round, no second audit. Keep unresolved failures as `FAIL`, missing proof as `UNPROVEN`. Print `PASS` only when every finding has a passing regression test and all required checks passed.

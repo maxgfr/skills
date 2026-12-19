@@ -31,7 +31,7 @@ export const TRIGGER =
 // missing — flagging a path that is perfectly correct as written.
 export function extractReferences(body) {
   const refs = new Set()
-  for (const m of body.matchAll(/\]\(([^)#:]+\.md)\)/g)) refs.add(m[1])
+  for (const m of body.matchAll(/\]\(([^)#:]+\.md)(?:#[^)]*)?\)/g)) refs.add(m[1])
   for (const m of body.matchAll(/(?<![\w/.-])(references\/[A-Za-z0-9._-]+\.md)\b/g)) refs.add(m[1])
   return refs
 }
@@ -215,8 +215,11 @@ export function validate(dir = root) {
 
     for (const ref of referenced) {
       if (/^https?:/.test(ref)) continue
-      const target = join(dir, ref)
-      if (!existsSync(target)) fail(file, `references a file that does not exist: ${ref}`)
+      const target = resolve(dir, ref)
+      const local = relative(dir, target)
+      if (local.startsWith('..' + sep) || local === '..')
+        fail(file, `references a file outside the installable skill: ${ref}`)
+      else if (!existsSync(target) || !statSync(target).isFile()) fail(file, `references a file that does not exist: ${ref}`)
     }
 
     for (const path of walk(dir)) {

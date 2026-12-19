@@ -204,3 +204,21 @@ test('a description that only says what it does does not route', () => {
   ]
   for (const d of notRouting) assert.ok(!TRIGGER.test(d), `should not route: ${d}`)
 })
+
+test('a linked reference must ship with the skill even when the link has a fragment', () => {
+  const dir = fixtureRepo(10)
+  try {
+    writeFileSync(join(dir, 'shared.md'), '## Notes')
+    const entry = join(dir, 'skills', 'demo', 'SKILL.md')
+    appendFileSync(entry, 'See [notes](../../shared.md#notes) and [more](missing.md#more).\n')
+    const errors = validate(dir).problems.map(p => p.message)
+    assert.ok(errors.some(m => m.includes('../../shared.md')), errors.join('\n'))
+    assert.ok(errors.some(m => m.includes('missing.md')), errors.join('\n'))
+    mkdirSync(join(dir, 'skills', 'demo', 'references'))
+    writeFileSync(join(dir, 'skills', 'demo', 'references', 'notes.md'), '## Notes')
+    writeFileSync(entry, readFileSync(entry, 'utf8').replace(/See .*/, 'See [notes](references/notes.md#notes).'))
+    assert.deepEqual(validate(dir).problems, [])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
