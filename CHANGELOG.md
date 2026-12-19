@@ -1,3 +1,10 @@
+## [7.6.2](https://github.com/maxgfr/skills/compare/v7.6.1...v7.6.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* keep plan verification honest when checks or changes are missing ([740828a](https://github.com/maxgfr/skills/commit/740828aa106f1fcc1fbfee473aa804205b461627))
+
 ## [7.6.1](https://github.com/maxgfr/skills/compare/v7.6.0...v7.6.1) (2026-12-02)
 
 
