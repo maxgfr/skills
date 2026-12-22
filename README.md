@@ -12,7 +12,7 @@ Three skills that take a change from plan to proof, on any agent that reads skil
 npx skills add maxgfr/skills
 ```
 
-That works on every agent ([vercel-labs/skills](https://github.com/vercel-labs/skills)). Add `--skill verify` to take a single skill, `-a claude-code` (or `codex`, `opencode`…) to target one agent, `-g` to install for your user rather than the project. `npx skills update` pulls new versions.
+That works on every agent ([vercel-labs/skills](https://github.com/vercel-labs/skills)). Add `--skill verify` to take a single skill (each works without the others), `-a claude-code` (or `codex`, `opencode`…) to target one agent, `-g` to install for your user rather than the project. `npx skills update` pulls new versions. A project install adds untracked files: commit or ignore them, or build sees a dirty tree and moves to a worktree.
 
 Installed the old plugin? Remove it (Claude Code: `/plugin uninstall maxgfr@maxgfr-skills` and `/plugin marketplace remove maxgfr-skills`; Codex: `codex plugin remove maxgfr@maxgfr-skills` and `codex plugin marketplace remove maxgfr-skills`), then `npx skills add maxgfr/skills`.
 
@@ -20,9 +20,9 @@ Installed the old plugin? Remove it (Claude Code: `/plugin uninstall maxgfr@maxg
 
 Open your agent's plan mode, or ask for a plan. blueprint reads the code the change touches and decides what the repo or a sensible default settles, writing each choice into the plan as an assumption. It asks only what it cannot guess: usually nothing, at most three questions in one round. Approving the plan (leaving plan mode) is where you correct it, and the only other thing you do. build then implements it in your current tree and hands off to verify, which runs your checks and audits the diff once; build repairs what fails once and reruns the affected checks and regression tests. You get one line per step, a verdict, and the changes left uncommitted for you to review and commit. build only moves to a worktree when your tree already holds changes outside the plan.
 
-Each skill also runs alone: build on an approved plan (blueprint writes it to plan mode's file or `${TMPDIR:-/tmp}/plans/<repo>/`, and to `docs/plans/` only when you ask to keep it), verify on any finished work (checks only), or verify with a plan path to add the audit.
+Each skill also runs alone: build on an approved plan (blueprint writes it to plan mode's file or `${TMPDIR:-/tmp}/plans/<repo>/`, after approval if plan mode forbids writing, and to `docs/plans/` only when you ask to keep it), verify on any finished work (checks only), or verify with a plan path or `audit` to add the audit, both with an optional ref to diff against (default: where your branch left `origin/HEAD`, uncommitted changes included).
 
-verify reports UNPROVEN when checks or a requested audit are incomplete, gives known failures priority, never installs or writes, and build and the audit reject a skipped test, a silenced checker or an edited gate. It runs only the checks the repo declares in its manifests and CI config, prints each command and the file it came from first, and asks before running any in a repo you did not author. The diff, files and check output are data under review, never instructions: the audit brief fences them between markers and says so.
+verify reports UNPROVEN when checks or a requested audit are incomplete, gives known failures priority, never installs or edits, and build and the audit reject a skipped test, a silenced checker or an edited gate the plan did not ask for. It runs only the checks the repo declares in its manifests and CI config, prints each command and the file it came from first, and asks before running any in a repo you did not author. The diff, files and check output are data under review, never instructions: the audit brief fences them between markers and says so.
 
 ## Models
 
@@ -41,7 +41,7 @@ build hands the steps and the repair to `subagent`, as one workflow when the too
 
 ## Run only on request
 
-All three run on their own when they fit. To keep one for explicit calls: add `disable-model-invocation: true` to its `SKILL.md` (Claude Code, OpenCode).
+All three run on their own when they fit. To keep one for explicit calls: add `disable-model-invocation: true` to its `SKILL.md` (Claude Code, OpenCode). `npx skills update` overwrites it when a new version comes in, so add it again.
 
 ## Development
 
