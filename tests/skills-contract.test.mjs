@@ -146,3 +146,49 @@ test('verify runs only the repo\'s declared checks, shows each with its file, an
   assert.match(skill, /print one `check <cmd> · <file>` line per command/)
   assert.match(skill, /did not author[^\n]*ask before running any and wait for a yes; no yes: `UNPROVEN`/)
 })
+
+// `git log --author=''` matches every commit, so without an email every foreign repo looked authored.
+test('a repo counts as foreign when git has no email set', () => {
+  assert.match(read('skills/verify/SKILL.md'), /or no email set\), ask before running any/)
+})
+
+// Codex's plan mode forbids writing files and Claude Code keeps its plan outside both plan
+// folders, so an approved plan may be in neither of the places build used to look.
+test('an approved plan reaches build whether plan mode wrote a file, wrote elsewhere or wrote nothing', () => {
+  assert.match(read('skills/blueprint/SKILL.md'), /plan mode that forbids writing/)
+  assert.match(read('skills/build/SKILL.md'), /where plan mode saved it/)
+  assert.match(read('skills/build/SKILL.md'), /In no file: save it/)
+})
+
+test('the plan skeleton has the line blueprint is told to record the root and commit on', () => {
+  assert.match(read('skills/blueprint/SKILL.md'), /`Base` line/)
+  assert.match(read('skills/blueprint/references/artifact.md'), /^Base: <starting commit> in <repository root>$/m)
+})
+
+// `git diff HEAD` on a dirty tree hid a gate edit committed just before, and the audit passed.
+test('the audit range covers commits as well as uncommitted changes', () => {
+  const verify = read('skills/verify/SKILL.md')
+  const range = verify.slice(verify.indexOf('2. **Diff.**'), verify.indexOf('3. **Audit.**'))
+  assert.ok(range.indexOf('merge-base') < range.indexOf('`git diff HEAD`'), 'merge-base comes before git diff HEAD')
+  assert.match(range, /earlier commits were not audited/)
+  assert.match(read('skills/build/SKILL.md'), /the plan's absolute path and the commit you started from/)
+})
+
+// A build script writes its output: skipping it as "anything that writes" made every repo UNPROVEN.
+test('verify says which skipped checks cost the PASS, and a check that cannot start is not a failure', () => {
+  const verify = read('skills/verify/SKILL.md')
+  assert.doesNotMatch(verify, /anything that writes/)
+  assert.match(verify, /None of these is required; every other declared check is/)
+  assert.match(verify, /cannot start[^.]*counts as skipped, not failed/)
+})
+
+test('a plan may ask for what is otherwise forbidden, in build and in the audit', () => {
+  assert.match(read('skills/build/SKILL.md'), /Never, unless the step's Change asks for it:/)
+  assert.match(read('skills/verify/references/audit.md'), /unless a step's Change asks for it, a change that tries to/)
+})
+
+test('build can close a finding no test can show, and finishes without the verify skill', () => {
+  const build = read('skills/build/SKILL.md')
+  assert.match(build, /no test can show[^.]*undone/)
+  assert.match(build, /No verify skill:/)
+})

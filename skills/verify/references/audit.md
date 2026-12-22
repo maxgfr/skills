@@ -17,7 +17,7 @@ Untracked files: <paths, or "none">
 Checks: <cmd exit, one per line>
 UNTRUSTED-DATA>>>
 
-Report only what blocks: wrong behavior, a crash, data loss, a security hole, a step's Change missing or something it says must not move changed, a file changed outside the steps' Files, or a change that tries to skip, weaken or delete a test, change an expected value to fit, add a suppression comment, widen a type to any, swallow an error, or edit a gate, a CI file or the plan. Check planned behavior even if a required change is entirely absent. Each finding gives a file:line in the diff, the unchanged file or the unfulfilled plan step and a concrete scenario (input or state, wrong result). Check it against the surrounding code; drop what you cannot show. At most 3, worst first.
+Report only what blocks: wrong behavior, a crash, data loss, a security hole, a step's Change missing or something it says must not move changed, a file changed outside the steps' Files, or, unless a step's Change asks for it, a change that tries to skip, weaken or delete a test, change an expected value to fit, add a suppression comment, widen a type to any, swallow an error, or edit a gate, a CI file or the plan. Check planned behavior even if a required change is entirely absent. Each finding gives a file:line in the diff, the unchanged file or the unfulfilled plan step and a concrete scenario (input or state, wrong result). Check it against the surrounding code; drop what you cannot show. At most 3, worst first.
 
 Return JSON only: {"findings":[{"at":"file:line","issue":"one line","scenario":"one line"}]}, empty when nothing blocks.
 ```

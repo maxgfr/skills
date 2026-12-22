@@ -3,6 +3,8 @@
 ```markdown
 # <Subject>
 
+Base: <starting commit> in <repository root>
+
 ## Goal
 <The observable outcome.>
 
