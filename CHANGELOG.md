@@ -1,3 +1,10 @@
+## [7.6.3](https://github.com/maxgfr/skills/compare/v7.6.2...v7.6.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* audit committed changes too, keep a plain build from costing the PASS, and let an approved plan reach build from any plan mode ([6791534](https://github.com/maxgfr/skills/commit/6791534f5f3d344249a58384885f7c08ae79774d))
+
 ## [7.6.2](https://github.com/maxgfr/skills/compare/v7.6.1...v7.6.2) (2026-12-19)
 
 
