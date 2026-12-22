@@ -169,7 +169,9 @@ test('the plan skeleton has the line blueprint is told to record the root and co
 test('the audit range covers commits as well as uncommitted changes', () => {
   const verify = read('skills/verify/SKILL.md')
   const range = verify.slice(verify.indexOf('2. **Diff.**'), verify.indexOf('3. **Audit.**'))
-  assert.ok(range.indexOf('merge-base') < range.indexOf('`git diff HEAD`'), 'merge-base comes before git diff HEAD')
+  const base = ['<ref>^{commit}', 'git merge-base HEAD origin/HEAD', 'else `HEAD`'].map((step) => range.indexOf(step))
+  assert.ok(!base.includes(-1), `every way to find the base is stated: ${base}`)
+  assert.deepEqual(base, [...base].sort((a, b) => a - b), 'the ref comes first, then merge-base, then HEAD')
   assert.match(range, /earlier commits were not audited/)
   assert.match(read('skills/build/SKILL.md'), /the plan's absolute path and the commit you started from/)
 })
