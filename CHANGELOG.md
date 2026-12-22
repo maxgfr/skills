@@ -1,3 +1,11 @@
+## [7.6.4](https://github.com/maxgfr/skills/compare/v7.6.3...v7.6.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* keep a partial audit, a hidden edit or another folder's check from giving a PASS ([97543b0](https://github.com/maxgfr/skills/commit/97543b0e94c34cc6a48e9db97049f75f3432318f))
+* **validate:** see references with a title or a non-ASCII path ([8b6a474](https://github.com/maxgfr/skills/commit/8b6a474deb26102ec2500b968a3c3fcf4663901c))
+
 ## [7.6.3](https://github.com/maxgfr/skills/compare/v7.6.2...v7.6.3) (2026-12-22)
 
 
