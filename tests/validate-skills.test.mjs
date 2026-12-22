@@ -222,3 +222,39 @@ test('a linked reference must ship with the skill even when the link has a fragm
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+// Both were read as no reference at all, so the missing file behind them was never reported.
+test('a reference is seen with a title, an accent, an encoded or a spaced path', () => {
+  const found = (body) => [...extractReferences(body)]
+  const cases = {
+    '[a](missing.md "more info")': ['missing.md'],
+    "[a](missing.md#part 'it is \\'here\\'')": ['missing.md'],
+    '[a](missing.md (more info))': ['missing.md'],
+    '[a](<my notes.md> "t") and [b](my%20notes.md)': ['my notes.md'],
+    '[a](notes(1).md)': ['notes(1).md'],
+    '[a][n]\n\n[n]: missing.md "more info"\n': ['missing.md'],
+    'Read `references/équipe.md`, then references/手順.md.': ['references/équipe.md', 'references/手順.md'],
+    '[a](references/%C3%A9quipe.md)': ['references/équipe.md'],
+    'Read `./references/lanes.md`': ['references/lanes.md'],
+    // not a file of the skill
+    '[a](https://example.com/x.md "t") [b](//example.com/x.md) [c](#part) [d](x.txt "x.md")': [],
+    'see `docs/références/references/x.md` and `équipe-references/x.md`': [],
+  }
+  for (const [body, expected] of Object.entries(cases)) assert.deepEqual(found(body), expected, body)
+})
+
+test('a missing titled or accented reference fails, and an existing one is not an orphan', () => {
+  const dir = fixtureRepo(10)
+  try {
+    const entry = join(dir, 'skills', 'demo', 'SKILL.md')
+    appendFileSync(entry, 'See [notes](references/notes.md "the notes"), then [équipe](references/%C3%A9quipe.md).\n')
+    const missing = validate(dir).problems.map((p) => p.message)
+    for (const name of ['references/notes.md', 'references/équipe.md'])
+      assert.ok(missing.some((m) => m.includes(`does not exist: ${name}`)), missing.join('\n'))
+    mkdirSync(join(dir, 'skills', 'demo', 'references'))
+    for (const name of ['notes.md', 'équipe.md']) writeFileSync(join(dir, 'skills', 'demo', 'references', name), '## Notes')
+    assert.deepEqual(validate(dir).problems, [])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

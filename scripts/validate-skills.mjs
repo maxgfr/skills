@@ -31,9 +31,27 @@ export const TRIGGER =
 // missing — flagging a path that is perfectly correct as written.
 export function extractReferences(body) {
   const refs = new Set()
-  for (const m of body.matchAll(/\]\(([^)#:]+\.md)(?:#[^)]*)?\)/g)) refs.add(m[1])
-  for (const m of body.matchAll(/(?<![\w/.-])(references\/[A-Za-z0-9._-]+\.md)\b/g)) refs.add(m[1])
+  const add = (target) => {
+    const path = decode(target.replace(/^<|>$/g, '').replace(/[?#].*$/, '')).replace(/^\.\//, '')
+    if (path.endsWith('.md') && !/^[a-z][a-z0-9+.-]*:|^\/\//i.test(path)) refs.add(path)
+  }
+  // A link, inline or as a definition: its target, bare or in <>, then an optional title.
+  const target = String.raw`\s*(<[^<>\n]*>|(?:[^()\n]|\([^()\n]*\))+?)`
+  const title = String.raw`(?:\s+(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\([^()]*\)))?`
+  for (const m of body.matchAll(new RegExp(String.raw`\]\(${target}${title}\s*\)`, 'g'))) add(m[1])
+  for (const m of body.matchAll(new RegExp(String.raw`^ {0,3}\[[^\]\n]+\]:${target}${title}[ \t]*$`, 'gm'))) add(m[1])
+  // A path in prose or in a code span, letters of any script included.
+  for (const m of body.matchAll(/(?<![\p{L}\p{M}\p{N}_/.%-])((?:\.\/)?references\/[\p{L}\p{M}\p{N}._%/-]+\.md)(?![\p{L}\p{M}\p{N}_])/gu)) add(m[1])
   return refs
+}
+
+// `%C3%A9quipe.md` names `équipe.md`; a stray `%` is part of the name.
+function decode(path) {
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    return path
+  }
 }
 
 // A skill is instructions, nothing to install or run: SKILL.md and
@@ -212,9 +230,9 @@ export function validate(dir = root) {
     }
 
     const referenced = extractReferences(body)
+    const linked = new Set([...referenced].map((ref) => resolve(dir, ref).normalize()))
 
     for (const ref of referenced) {
-      if (/^https?:/.test(ref)) continue
       const target = resolve(dir, ref)
       const local = relative(dir, target)
       if (local.startsWith('..' + sep) || local === '..')
@@ -233,7 +251,7 @@ export function validate(dir = root) {
     if (existsSync(refDir)) {
       for (const entry of readdirSync(refDir)) {
         if (!entry.endsWith('.md')) continue
-        if (!body.includes(`references/${entry}`))
+        if (!body.includes(`references/${entry}`) && !linked.has(join(refDir, entry).normalize()))
           fail(file, `references/${entry} exists but SKILL.md never points at it.`)
       }
     }
