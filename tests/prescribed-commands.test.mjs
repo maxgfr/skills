@@ -124,6 +124,9 @@ test('two checkouts with the same name keep their plans apart, and build looks w
     const all = ['client/shop', 'server/shop', 'a/notes', 'b/notes'].map(at)
     assert.equal(new Set(all).size, 4, all.join('\n'))
     assert.equal(at('client/shop/src'), at('client/shop'), 'one folder per checkout, from any directory in it')
+    // git on Windows starts the path with a drive, and no folder there takes a colon in its name
+    const drive = `git() { echo C:/work/shop; }; echo "${blueprint}"`
+    assert.equal(ok(dir, `TMPDIR=/tmp; ${drive}`), '/tmp/plans/C/work/shop/')
   })
 })
 

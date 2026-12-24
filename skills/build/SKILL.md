@@ -6,7 +6,7 @@ license: MIT
 
 # build
 
-Implement an approved plan, never committing. Argument: a plan `<path>`, or none: the plan approved in this conversation. Look for its file where plan mode saved it, then in `${TMPDIR:-/tmp}/plans/$(git rev-parse --show-toplevel || pwd)/`, then in `docs/plans/`. In no file: save it unchanged in the second, under a name not taken. Match it to the approved scope and checkout. Recency alone never establishes approval. Resolve the plan path before switching trees. A step without Verify uses the repo's test command.
+Implement an approved plan, never committing. Argument: a plan `<path>`, or none: the plan approved in this conversation. Look for its file where plan mode saved it, then in `${TMPDIR:-/tmp}/plans/$({ git rev-parse --show-toplevel || pwd; } | tr -d :)/`, then in `docs/plans/`. In no file: save it unchanged in the second, under a name not taken. Match it to the approved scope and checkout. Recency alone never establishes approval. Resolve the plan path before switching trees. A step without Verify uses the repo's test command.
 
 1. Work where the session is. Only if `git status` shows changes other than the plan file, work in a worktree from HEAD named `build/<slug>`, `<slug>` being the plan's file name without its date, with the dependencies installed.
 2. Each step is its Change, within its Files, then its Verify; on failure, fix and rerun. After two failed runs the step is `blocked`, and every step that needs it `skipped`.
