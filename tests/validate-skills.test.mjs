@@ -196,6 +196,20 @@ test('genuinely skill-relative paths are still collected', () => {
   assert.deepEqual([...refs].sort(), ['references/audit.md', 'references/fix-loop.md', 'references/lanes.md'])
 })
 
+test('what a YAML comment cuts off a description is not part of it', () => {
+  // ` #` opens a comment in a plain value: the installer, and the agent, see "Closes issue".
+  const cut = fixtureRepo(10, (dir) =>
+    writeFileSync(join(dir, 'skills', 'demo', 'SKILL.md'), '---\nname: demo\ndescription: Closes issue #12. Use when an issue is ready to be closed with its fix.\n---\nbody\n'),
+  )
+  try {
+    const messages = validate(cut).problems.map((p) => p.message).join('\n')
+    assert.match(messages, /description is 12 chars/)
+    assert.match(messages, /description must state when to invoke it/)
+  } finally {
+    rmSync(cut, { recursive: true, force: true })
+  }
+})
+
 test('a description that only says what it does does not route', () => {
   const notRouting = [
     'A zero-dependency engine that indexes a repository and emits a link graph.',

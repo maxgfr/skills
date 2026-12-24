@@ -188,7 +188,10 @@ export function validate(dir = root) {
     const dirName = basename(dir)
     checked.push(dirName)
 
-    for (const message of yamlProblems(block)) fail(file, message)
+    const yaml = yamlProblems(block)
+    for (const message of yaml) fail(file, message)
+    // The values as the installer reads them: ` #` in a plain one starts a comment.
+    if (!yaml.length) for (const [key, value] of Object.entries(parse(block))) if (typeof value === 'string') fields[key] = value
 
     const lineCount = text.replace(/\n$/, '').split('\n').length
     if (lineCount > SKILL_LINE_BUDGET)
