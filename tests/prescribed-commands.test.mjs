@@ -116,6 +116,16 @@ test('the prescribed form of a check runs it in its folder, with its environment
   })
 })
 
+test('the prescribed form stops a step of several lines at its first failure, as a CI runner does', () => {
+  const form = one(spans(verify).filter((s) => s.startsWith('cd <dir> && ')), 'the form of a check')
+  withDir((dir) => {
+    const command = (lines) => form.replace('<dir>', '.').replace('NAME=value', 'A=1').replace('<cmd>', lines)
+    assert.notEqual(sh(dir, command('false\ntrue')).status, 0, 'the first line fails')
+    assert.notEqual(sh(dir, command('true\nfalse\ntrue')).status, 0, 'the second line fails')
+    assert.equal(sh(dir, command('true\nfalse || true')).status, 0, 'a failure the step handles is none')
+  })
+})
+
 test('two checkouts with the same name keep their plans apart, and build looks where blueprint writes', () => {
   const folder = (file) => one(spans(read(file)).filter((s) => s.startsWith('${TMPDIR')).map((s) => s.replace(/<YYYY.*$/, '')), file)
   const blueprint = folder('skills/blueprint/SKILL.md')
