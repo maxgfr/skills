@@ -1,3 +1,10 @@
+## [7.6.5](https://github.com/maxgfr/skills/compare/v7.6.4...v7.6.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* keep the drive colon out of the plan folder on Windows ([3a384ad](https://github.com/maxgfr/skills/commit/3a384ad01d909bf08e74ccf8a0fbf63c63c03ee8))
+
 ## [7.6.4](https://github.com/maxgfr/skills/compare/v7.6.3...v7.6.4) (2026-12-22)
 
 
