@@ -1,3 +1,13 @@
+## [7.6.6](https://github.com/maxgfr/skills/compare/v7.6.5...v7.6.6) (2026-12-24)
+
+
+### Bug Fixes
+
+* **validate:** read the description as the installer's parser does ([28b7492](https://github.com/maxgfr/skills/commit/28b749281db1db90788ec8d03c5cfa7e523f7d9d))
+* **verify:** do not report the plan kept in the repo as a change outside it ([511ea0e](https://github.com/maxgfr/skills/commit/511ea0e16f71f32d59f273f016e7335452ac15b4))
+* **verify:** give a CI step's environment to all its commands ([5961278](https://github.com/maxgfr/skills/commit/596127870a45798448573a8e79ef272e0e1bfef3))
+* **verify:** stop a CI step of several lines at its first failure ([5402de4](https://github.com/maxgfr/skills/commit/5402de47c681f8e9ea8fe3d88c834286682944de))
+
 ## [7.6.5](https://github.com/maxgfr/skills/compare/v7.6.4...v7.6.5) (2026-12-24)
 
 
