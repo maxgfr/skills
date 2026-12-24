@@ -157,6 +157,10 @@ test('an audit that left something out says so, and cannot end in PASS', () => {
   assert.ok(build.includes(`after \`${note}\` a repair never gives \`PASS\``), 'build keeps UNPROVEN after repairing an incomplete audit')
 })
 
+test('the approved plan, kept in the repo, is not a change outside the plan', () => {
+  assert.match(read('skills/verify/references/audit.md'), /a file changed outside the steps' Files \(the plan's own file, new in the diff, is not one\)/)
+})
+
 test('verify runs a CI step in its working-directory', () => {
   assert.match(verify, /a CI step in its `working-directory`/)
 })
