@@ -110,6 +110,9 @@ test('the prescribed form of a check runs it in its folder, with its environment
     const command = form.replace('<dir>', 'service').replace('NAME=value', 'STRICT=1').replace('<cmd>', 'node check.js')
     assert.equal(sh(dir, 'node check.js').status, 0, 'the root script passes')
     assert.equal(sh(dir, command).status, 3, command)
+    // A step is often several commands: the environment is for all of them.
+    const compound = form.replace('<dir>', 'service').replace('NAME=value', 'STRICT=1').replace('<cmd>', 'true && node check.js')
+    assert.equal(sh(dir, compound).status, 3, compound)
   })
 })
 
